@@ -1,0 +1,7 @@
+APP_NAME = "KriOS"
+
+VERSION = "0.1.0"
+
+LANGUAGE = "en"
+
+WAKE_WORD = "Hey KriOS"
