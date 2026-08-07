@@ -1,10 +1,11 @@
-from core.logger import get_logger
+from core.assistant import Assistant
 
-logger = get_logger()
 
 def main():
-    logger.info("KriOS started")
-    print("Welcome to KriOS")
+    assistant = Assistant()
+
+    assistant.run_once()
+
 
 if __name__ == "__main__":
     main()
