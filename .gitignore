@@ -1,14 +1,12 @@
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
 # Virtual Environment
 .venv/
 
-# Environment
+# Environment Variables
 .env
+
+# Python
+__pycache__/
+*.pyc
 
 # VS Code
 .vscode/
@@ -18,10 +16,3 @@ logs/
 
 # Audio recordings
 recordings/
-
-# Whisper cache (optional, downloaded automatically)
-models/
-
-# OS
-.DS_Store
-Thumbs.db
