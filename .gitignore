@@ -16,3 +16,6 @@ logs/
 
 # Audio recordings
 recordings/
+
+# Your own project folders
+data/projects.json
