@@ -45,6 +45,17 @@ class AssistantTests(unittest.TestCase):
         self.popen.assert_not_called()
         self.speaker.speaker.speak.assert_called_once_with("I heard: hello")
 
+    def test_silence_is_not_transcribed(self):
+        self.recorder.record_audio.return_value = None
+
+        with patch("builtins.print"):
+            self.assistant.run_once()
+
+        self.transcriber.transcriber.transcribe.assert_not_called()
+        self.speaker.speaker.speak.assert_called_once_with(
+            "I didn't hear anything."
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

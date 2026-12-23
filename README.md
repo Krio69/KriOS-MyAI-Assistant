@@ -1,11 +1,11 @@
 # KriOS
 Your Personal AI Operating System
 
-A voice-controlled desktop assistant for Windows. Current version: 0.2.0.
+A voice-controlled desktop assistant for Windows. Current version: 0.3.0.
 
 ## What works today
 
-KriOS records 5 seconds of speech, turns it into text, runs a matching command,
+KriOS records until you stop talking, turns it into text, runs a matching command,
 answers out loud and then exits.
 
 | Say | Result |
@@ -50,7 +50,7 @@ Automated tests (no microphone, sound or applications are used):
 Manual hardware checks:
 
 ```powershell
-.\.venv\Scripts\python.exe test_recorder.py     # records 5 seconds
+.\.venv\Scripts\python.exe test_recorder.py     # records until you stop
 .\.venv\Scripts\python.exe test_transcriber.py  # transcribes that recording
 .\.venv\Scripts\python.exe test_speaker.py      # speaks a sentence
 ```
@@ -58,6 +58,17 @@ Manual hardware checks:
 ## Configuration
 
 Command phrases are listed in `commands/registry.py`.
+
+### Recording
+
+Change these in `config.py`:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `SILENCE_SECONDS` | 1.2 | Pause that ends a command. Raise it if you get cut off. |
+| `START_TIMEOUT_SECONDS` | 5 | Gives up if nobody speaks |
+| `MAX_RECORD_SECONDS` | 15 | Longest possible recording |
+| `MIN_SPEECH_LEVEL` | 0.01 | Lower it if KriOS misses a quiet voice |
 
 ### Your projects
 
@@ -95,7 +106,8 @@ Add one entry per project, separated by commas:
 
 - English only.
 - One command per run; no wake word or continuous listening.
-- Recording always lasts 5 seconds.
+- The end of speech is detected by volume, so a loud TV or fan can keep it
+  recording until the maximum.
 
 ## Planned
 

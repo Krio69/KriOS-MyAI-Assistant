@@ -10,6 +10,10 @@ class Assistant:
 
     def listen(self):
         audio_path = record_audio()
+
+        if audio_path is None:
+            return ""
+
         text = transcriber.transcribe(audio_path)
         return text
 
@@ -20,6 +24,10 @@ class Assistant:
         print(f"\n🎤 Speak to {self.name}...")
 
         text = self.listen()
+
+        if not text:
+            self.speak("I didn't hear anything.")
+            return
 
         print(f"\nYou said: {text}")
 
