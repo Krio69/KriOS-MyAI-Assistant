@@ -36,12 +36,12 @@ class FakeStream:
 
 
 class RecordingTests(unittest.TestCase):
-    def record(self, *parts):
+    def record(self, *parts, **options):
         stream = FakeStream(parts)
         with patch("sounddevice.InputStream", return_value=stream), \
                 patch("soundfile.write") as write, \
                 patch("builtins.print"):
-            path = recorder.record_audio()
+            path = recorder.record_audio(**options)
 
         seconds = len(write.call_args.args[1]) / recorder.SAMPLE_RATE
         return path, seconds
@@ -82,6 +82,21 @@ class RecordingTests(unittest.TestCase):
     def test_recording_never_exceeds_maximum(self):
         _, seconds = self.record((0.5, QUIET), (30, SPEECH))
         self.assertAlmostEqual(seconds, 15, delta=0.1)
+
+    def test_waits_through_long_silence_and_trims_it(self):
+        path, seconds = self.record(
+            (60, QUIET), (1, SPEECH), wait_for_speech=True
+        )
+        self.assertIsNotNone(path)
+        # 0.5 s kept from before speech (including its first blocks),
+        # then the speech and the 1.2 s pause.
+        self.assertAlmostEqual(seconds, 2.6, delta=0.15)
+
+    def test_maximum_counts_from_speech_while_waiting(self):
+        _, seconds = self.record(
+            (30, QUIET), (40, SPEECH), wait_for_speech=True
+        )
+        self.assertAlmostEqual(seconds, 15.4, delta=0.2)
 
 
 if __name__ == "__main__":

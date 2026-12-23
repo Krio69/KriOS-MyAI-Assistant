@@ -27,12 +27,17 @@ class EndpointDetector:
                  start_timeout, max_seconds):
         self.threshold = threshold
         self.silence_blocks = round(silence_seconds / block_seconds)
-        self.timeout_blocks = round(start_timeout / block_seconds)
+        # None means: wait for speech as long as it takes.
+        self.timeout_blocks = (
+            None if start_timeout is None
+            else round(start_timeout / block_seconds)
+        )
         self.max_blocks = round(max_seconds / block_seconds)
 
         self.heard_speech = False
         self.peak = 0.0
         self.blocks = 0
+        self.speech_start = 0
         self.loud_in_a_row = 0
         self.quiet_in_a_row = 0
 
@@ -49,6 +54,11 @@ class EndpointDetector:
 
             self.heard_speech = self.loud_in_a_row >= BLOCKS_TO_START
 
+            if self.timeout_blocks is None:
+                # The maximum length is counted from when speech begins.
+                self.speech_start = self.blocks
+                return False
+
             if not self.heard_speech and self.blocks >= self.timeout_blocks:
                 return True
         elif level >= self.threshold * CONTINUE_RATIO:
@@ -59,4 +69,4 @@ class EndpointDetector:
             if self.quiet_in_a_row >= self.silence_blocks:
                 return True
 
-        return self.blocks >= self.max_blocks
+        return self.blocks - self.speech_start >= self.max_blocks

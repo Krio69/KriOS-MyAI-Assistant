@@ -1,12 +1,13 @@
 # KriOS
 Your Personal AI Operating System
 
-A voice-controlled desktop assistant for Windows. Current version: 0.3.0.
+A voice-controlled desktop assistant for Windows. Current version: 0.4.0.
 
 ## What works today
 
-KriOS records until you stop talking, turns it into text, runs a matching command,
-answers out loud and then exits.
+KriOS keeps listening. Each time you stop talking, it turns your speech into
+text, runs a matching command and answers out loud. Say "goodbye" or press
+Ctrl+C to stop.
 
 | Say | Result |
 |---|---|
@@ -36,7 +37,8 @@ The first run downloads the `tiny.en` speech model, so it needs internet.
 ## Run
 
 ```powershell
-.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe main.py          # keep listening
+.\.venv\Scripts\python.exe main.py --once   # one command, then exit
 ```
 
 ## Tests
@@ -105,7 +107,8 @@ Add one entry per project, separated by commas:
 ## Known limitations
 
 - English only.
-- One command per run; no wake word or continuous listening.
+- No wake word: while KriOS is running, any command it hears is carried out,
+  including one from a video or another person.
 - The end of speech is detected by volume, so a loud TV or fan can keep it
   recording until the maximum.
 

@@ -56,6 +56,48 @@ class AssistantTests(unittest.TestCase):
             "I didn't hear anything."
         )
 
+    def run_session(self, *heard):
+        self.transcriber.transcriber.transcribe.side_effect = list(heard)
+        with patch("builtins.print"):
+            self.assistant.run()
+        return [c.args[0] for c in self.speaker.speaker.speak.call_args_list]
+
+    def test_handles_several_commands_until_goodbye(self):
+        spoken = self.run_session(
+            "Open calculator.", "", "What a day.", "Open notepad.",
+            "Goodbye, CreOS.",
+        )
+
+        self.assertEqual(
+            spoken,
+            ["Opening Calculator.", "Opening Notepad.", "Goodbye."],
+        )
+        self.assertEqual(self.popen.call_count, 2)
+
+    def test_exit_word_inside_a_sentence_does_not_exit(self):
+        spoken = self.run_session("I said bye to him", "Stop listening.")
+
+        self.assertEqual(spoken, ["Goodbye."])
+
+    def test_one_error_does_not_stop_the_session(self):
+        spoken = self.run_session(RuntimeError("boom"), "bye")
+
+        self.assertEqual(spoken, ["Goodbye."])
+
+    def test_repeated_errors_stop_the_session(self):
+        self.recorder.record_audio.side_effect = OSError("no microphone")
+
+        with patch("builtins.print"):
+            self.assistant.run()
+
+        self.assertEqual(self.recorder.record_audio.call_count, 3)
+
+    def test_ctrl_c_stops_cleanly(self):
+        self.recorder.record_audio.side_effect = KeyboardInterrupt
+
+        with patch("builtins.print"):
+            self.assistant.run()
+
 
 if __name__ == "__main__":
     unittest.main()
